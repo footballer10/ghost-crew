@@ -68,3 +68,8 @@ vec4 w=modelMatrix*vec4(transformed,1.); vY=w.y; vN=normalize(mat3(modelMatrix)*
     fragmentShader: `uniform vec3 uC; uniform float uTime,uOp; varying vec3 vN,vV; varying float vY; varying vec3 vC;
 void main(){ float f=pow(1.-max(0.,dot(normalize(vN),normalize(vV))),1.7); float l=dot(vC,vec3(.3,.6,.1)); float s=.93+.07*sin(vY*34.-uTime*5.); vec3 c=uC*(.05+.85*sqrt(l)+1.7*f)*s; gl_FragColor=vec4(c, (.55+.42*f)*uOp*smoothstep(-.05,.3,vY)); }` });
 }
+/** The part of a thief that is behind a wall or a desk, as a flat glow. Takes the brighter of itself and the picture, so overlapping limbs never pile up. */
+export function xrayMat(col: THREE.Color, op = { value: 1 }): THREE.ShaderMaterial {
+  const m = ghostMat(col, op); m.fragmentShader = 'uniform vec3 uC; uniform float uOp; varying vec3 vN,vV; void main(){ float f=pow(1.-max(0.,dot(normalize(vN),normalize(vV))),1.5); gl_FragColor=vec4(uC*(.2+.5*f)*uOp,1.); }';
+  m.transparent = false; m.depthFunc = THREE.GreaterDepth; m.blending = THREE.CustomBlending; m.blendEquation = THREE.MaxEquation; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneFactor; return m;
+}

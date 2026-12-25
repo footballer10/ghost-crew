@@ -1,7 +1,7 @@
 // Moving people: turns what the simulation says into blended animation.
 import * as THREE from 'three';
 import { CAST, CREW, Rig, variant, wear, clipLen, dress, type Outfit } from './people';
-import { ghostMat, worldMat } from './material';
+import { ghostMat, worldMat, xrayMat } from './material';
 import { M, type Guard, type Thief } from '../sim/world';
 import { wrap } from '../sim/dmath';
 import { Geo, box, ball, lathe, tube, cyl, geo, GLOSS, dark, type Col } from './kit';
@@ -16,7 +16,7 @@ export class Actor {
   constructor(public key: string, public ghost: boolean, col: Col, public thief = false) {
     const mk = thief ? () => variant(CREW[key].o(), wear[key]) : CAST[key]; const o = mk(); this.geom = geomOf((thief ? 't:' + (wear[key] ?? '') : 'c:') + key, mk); const c = new THREE.Color(col); this.rim = ghost ? c : c.clone().multiplyScalar(thief ? .38 : .3); let mats: THREE.Material[];
     if (ghost) { const gm = ghostMat(c.clone().multiplyScalar(1.15), this.fade), pre = ghostMat(c, this.fade); pre.colorWrite = false; pre.depthWrite = true; mats = [pre, gm]; } else mats = [worldMat({ rim: this.rim, flash: this.flash })];
-    this.rig = new Rig(this.geom, mats, o.scale, o.wide); this.g = this.rig.group; if (ghost) { this.rig.meshes[0].renderOrder = 4; this.rig.meshes[1].renderOrder = 5; } else for (const m of this.rig.meshes) { m.castShadow = true; m.receiveShadow = true; }
+    if (thief) mats.push(xrayMat(c, this.fade)); this.rig = new Rig(this.geom, mats, o.scale, o.wide); this.g = this.rig.group; if (ghost) { this.rig.meshes[0].renderOrder = 4; this.rig.meshes[1].renderOrder = 5; } else { const m = this.rig.meshes[0]; m.castShadow = true; m.receiveShadow = true; if (thief) m.renderOrder = 2; } if (thief) this.rig.meshes[mats.length - 1].renderOrder = 1;
   }
   /** New simulation step: remember where we were. */
   mark(x: number, z: number, a: number) { if (this.first || Math.hypot(x - this.x, z - this.z) > 1.2) { this.px = x; this.pz = z; this.pa = a; this.first = false; } else { this.px = this.x; this.pz = this.z; this.pa = this.a; } this.x = x; this.z = z; this.a = a; }
