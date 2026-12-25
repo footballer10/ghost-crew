@@ -9,6 +9,7 @@ GHOST CREW (working title) is a heist game for the browser where one player is t
 - Commit and push to `main` often (standing permission from the owner). Keep the task list in `TASKS.md` and a short log of choices in `PROGRESS.md` so any new session can carry on.
 - Speed: work continuously. Independent parts may be built in parallel with subagents, with clear file ownership so they don't collide. Never trade quality for speed, and don't waste usage on huge files or repeated slow tests.
 - The usage limit is shared with the owner's other game chats. If a limit is close, push everything, write the next step in `TASKS.md`, use `send_later` to carry on just after the reset, and tell the owner in one line.
+- Owner's rule: never use more than 80% of the session usage limit. Stop before that, push, and carry on after the reset.
 - After each stage, play it in a real browser with real key presses and look at the screenshots. Tell the owner plainly what still looks or feels weak.
 - You have full discretion to add mechanics, levels, modes and polish beyond this brief, and to change anything here that turns out not to be fun. Tell the owner what you changed. Protect quality first: cut a feature before shipping it ugly or broken.
 - This repository is public. Never commit secrets or personal details.
