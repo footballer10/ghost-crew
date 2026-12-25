@@ -1,5 +1,8 @@
 // Longer plans that take every bit of loot without being seen: proof that all the stars can be earned. Found by tools/loot.ts.
 export const LOOTED: Record<string, string[][]> = {
+  p2: [['g:va','use','g:sw','use','g:v','use','g:i','use','g:vb','use','g:e','use'],['until:5','sneak','g:4,3','g:10,2','g:14.8,2.3','use','use','g:10,2','g:4,3','until:52','g:4,8','walk','g:e','use']],
+  t1: [['g:10.6,3.5','chat:14','g:e','use'],['until:12','g:9.5,4','chase','g:20,3','face:90','abil','g:X','use','g:i','use','g:e','use']],
+  s4: [['g:4,2','hack:H','hack:H','hack:H','g:e','use'],['until:2.2','g:8,3','chat:14.5','w:4','g:i','use','g:e','use'],['until:3','g:13,4','until:7','g:16,3','g:19.8,3','g:21,2.6','use','g:16,3','g:e','use']],
   m4: [['g:2,7','use:x','hold:20','g:e','use'],['g:6,5','g:10,9','use','sneak','g:21,8','walk','g:l','use:x','hold:1','g:21,6','g:k','use','g:item_1','use','g:e','use']],
   c1: [['g:14.4,3.5','face:90','abil:x','talk:14','g:e','use'],['w:4.5','g:15,5','g:x','use','g:m','use','g:e','use']],
   c2: [['g:4,4','face:270','chat:4','g:12,4','use','toss:90','g:e','use'],['g:12,5','until:14','i:rc','use','g:15,8','g:17.5,8.5','use','g:i','use','g:16,8','until:24','g:m','use','g:e','use']],
