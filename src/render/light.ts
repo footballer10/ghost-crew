@@ -52,7 +52,7 @@ export class LightMap {
 export class DynLight {
   rt: THREE.WebGLRenderTarget; scene = new THREE.Scene(); cam: THREE.OrthographicCamera; mesh: THREE.Mesh; pos = new Float32Array(9000 * 3); col = new Float32Array(9000 * 4); n = 0;
   constructor(public w: number, public h: number) {
-    const s = Math.min(20, 1024 / Math.max(w, h)); this.rt = new THREE.WebGLRenderTarget(Math.ceil(w * s), Math.ceil(h * s), { type: THREE.HalfFloatType, depthBuffer: false }); this.cam = new THREE.OrthographicCamera(0, w, h, 0, -1, 1);
+    const s = Math.min(28, 1280 / Math.max(w, h)); this.rt = new THREE.WebGLRenderTarget(Math.ceil(w * s), Math.ceil(h * s), { type: THREE.HalfFloatType, depthBuffer: false, samples: 4 }); this.cam = new THREE.OrthographicCamera(0, w, h, 0, -1, 1);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('col', new THREE.BufferAttribute(this.col, 4).setUsage(THREE.DynamicDrawUsage));
     const m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, transparent: true, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.SrcAlphaFactor,
       vertexShader: 'attribute vec4 col; varying vec4 vC; void main(){ vC=col; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec4 vC; void main(){ gl_FragColor=vec4(vC.rgb*vC.rgb, vC.a); }' });

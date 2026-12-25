@@ -66,5 +66,5 @@ void main(){
 #include <skinning_vertex>
 vec4 w=modelMatrix*vec4(transformed,1.); vY=w.y; vN=normalize(mat3(modelMatrix)*objectNormal); vV=normalize(cameraPosition-w.xyz); vC=pow(aCol.rgb,vec3(2.2)); gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader: `uniform vec3 uC; uniform float uTime,uOp; varying vec3 vN,vV; varying float vY; varying vec3 vC;
-void main(){ float f=pow(1.-max(0.,dot(normalize(vN),normalize(vV))),1.7); float l=dot(vC,vec3(.3,.6,.1)); float s=.93+.07*sin(vY*34.-uTime*5.); vec3 c=uC*(.22+.55*sqrt(l)+1.9*f)*s; gl_FragColor=vec4(c, (.42+.55*f)*uOp*smoothstep(-.05,.3,vY)); }` });
+void main(){ float f=pow(1.-max(0.,dot(normalize(vN),normalize(vV))),1.7); float l=dot(vC,vec3(.3,.6,.1)); float s=.93+.07*sin(vY*34.-uTime*5.); vec3 c=uC*(.05+.85*sqrt(l)+1.7*f)*s; gl_FragColor=vec4(c, (.55+.42*f)*uOp*smoothstep(-.05,.3,vY)); }` });
 }

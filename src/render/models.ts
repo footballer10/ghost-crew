@@ -3,7 +3,7 @@ import { Geo, box, lathe, cyl, ball, tube, slab, geo, GLOSS, GLOW, dark, lite, m
 import { Matrix4 } from 'three';
 import { prop, type Swap } from './assets';
 export interface Pal { wall: Col; low: Col; trim: Col; cap: Col; wood: Col; fab: Col; fab2: Col; metal: Col; stone: Col; accent: Col; plant: Col; glow: Col }
-const G = GLOSS, gold = { c: 0xffd05a, b: 0xc47a1c, k: G(.95) }, steel = { c: 0xb9c4d6, b: 0x6d7690, k: G(.8) }, black = { c: 0x2a2b36, b: 0x15151d, k: G(.6) }, white = { c: 0xf6f3ec, b: 0xc9c2c8, k: G(.35) };
+const G = GLOSS, gold = { c: 0xf2b84a, b: 0xa8641c, k: G(.85) }, steel = { c: 0xb9c4d6, b: 0x6d7690, k: G(.8) }, black = { c: 0x2a2b36, b: 0x15151d, k: G(.6) }, white = { c: 0xf6f3ec, b: 0xc9c2c8, k: G(.35) };
 const s2 = (c: Col, k = .62, g?: number): [Col, Col, number?] => [c, dark(c, k), g];
 export const swaps = (p: Pal) => ({
   furn: { 0: s2(p.wood, .6, G(.5)), 1: s2(p.wood, .6, G(.5)), 2: s2(p.wood, .55, G(.5)), 3: s2(lite(p.wood, .15), .6, G(.5)), 4: s2(p.wood, .6, G(.5)), 5: s2(lite(p.wood, .3), .65, G(.5)), 8: s2(p.fab2, .65), 10: s2(p.fab, .6), 15: s2(p.accent, .6) } as Swap,
