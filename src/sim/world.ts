@@ -164,7 +164,7 @@ export class World {
       case 'unlock': case 'pick': q!.lock = false; q!.open = 60; break;
       case 'crack': if (e!.d.t === 'door') { q!.lock = false; q!.hold = true; } else { q!.on = 1; this.spill(e!); } break;
       case 'case': q!.on = 1; this.spill(e!); if (t.role !== 'safe') { this.noise(e!.x, e!.z, 6, i, 'break'); q!.on = 2; this.ev.push({ k: 'glass', x: e!.x, z: e!.z }); if (D(e!).wired) this.alarmOn(e!.x, e!.z, 'The case was wired', i); } break;
-      case 'smash': q!.on = 1; q!.lock = false; if (e!.d.t === 'door') q!.hold = true; this.noise(e!.x, e!.z, e!.d.t === 'door' ? 5 : 8, i, 'break'); this.ev.push({ k: 'crash', x: e!.x, z: e!.z, e: a.e }); break;
+      case 'smash': q!.on = 1; q!.lock = false; if (e!.d.t === 'door') q!.hold = true; this.noise(e!.x, e!.z, e!.d.t === 'door' ? 5 : 6.5, i, 'break'); this.ev.push({ k: 'crash', x: e!.x, z: e!.z, e: a.e }); break;
       case 'ko': { const g = s.g[a.e]; if (hyp(g.x - t.x, g.z - t.z) < 1.5 && g.st !== 'ko') { g.st = 'ko'; g.t = 45 * HZ; g.v = 0; g.path = []; g.sus.fill(0); s.touched = true; s.log.push({ t: s.tick, k: 'ko', who: i, x: g.x, z: g.z }); this.noise(t.x, t.z, 1.8, i); this.ev.push({ k: 'bonk', x: g.x, z: g.z, by: a.e }); if (g.carry >= 0) { const it = s.it[g.carry]; it.st = 0; it.by = -1; it.x = g.x; it.z = g.z; it.y = 0; g.carry = -1; } } break; }
       case 'drag': t.body = a.e; break;
       case 'stash': s.g[t.body].hidden = true; s.g[t.body].t = 1e9; s.g[t.body].x = e!.x; s.g[t.body].z = e!.z; t.body = -1; break;
@@ -183,7 +183,7 @@ export class World {
     const s = this.s, t = s.th[i], c = t.car!, r = this.rec!.car![this.rec!.car!.length - 1]; c.t--; if (hyp(mx, mz) > .15) { c.a = turn(c.a, angTo(mx, mz), .2); c.x += sin(c.a) * 3.6 * DT; c.z += cos(c.a) * 3.6 * DT; this.push(c, .13); if (s.tick % 20 === 0) this.noise(c.x, c.z, 1.4, -1, 'car'); } r.x.push(Math.round(c.x * 512) / 512); r.z.push(Math.round(c.z * 512) / 512); c.x = r.x[r.x.length - 1]; c.z = r.z[r.z.length - 1];
     if (inp.abil || inp.toss) { this.rec!.acts.push({ t: s.tick, k: 'honk', e: -1, dur: 1, ok: true }); this.honk(c); } if (inp.use || c.t <= 0) { t.car = null; this.ev.push({ k: 'carend', x: c.x, z: c.z }); }
   }
-  private honk(c: { x: number; z: number }) { this.ev.push({ k: 'honk', x: c.x, z: c.z }); this.noise(c.x, c.z, 5.5, -1, 'honk'); }
+  private honk(c: { x: number; z: number }) { this.ev.push({ k: 'honk', x: c.x, z: c.z }); this.noise(c.x, c.z, 7, -1, 'honk'); }
   // ---------- ghosts ----------
   private fail(i: number, why: string) { const s = this.s, t = s.th[i]; t.broken = why; t.brokenT = s.tick; t.v = 0; t.act = null; s.log.push({ t: s.tick, k: 'broken', who: i, x: t.x, z: t.z, s: why }); this.ev.push({ k: 'broken', x: t.x, z: t.z, who: i, s: why }); }
   /** Can this recorded action happen right now? Empty string means yes. */
@@ -261,7 +261,7 @@ export class World {
       case 'hm': { g.v = 0; g.a = turn(g.a, angTo(g.lx - g.x, g.lz - g.z), .09); if (--g.t <= 0) { g.st = 'look'; g.path = []; g.t = 0; } break; }
       case 'look': if (go(g.lx, g.lz, base * 1.25)) { g.st = 'search'; g.t = 3.2 * HZ; g.look = g.a; } break;
       case 'search': { g.v = 0; g.t--; g.a = turn(g.a, wrap(g.look + 1.15 * sin((3.2 * HZ - g.t) * .045)), .07); if (g.t <= 0) { g.st = 'patrol'; g.path = []; this.ev.push({ k: 'meh', x: g.x, z: g.z }); } break; }
-      case 'fix': if (go(g.lx, g.lz, base * 1.4)) { g.v = 0; g.a = turn(g.a, angTo(g.lx - g.x, g.lz - g.z), .1); if (++g.t > 3 * HZ) { for (const o of this.ents) if (o.d.t === 'fuse' && hyp(o.x - g.lx, o.z - g.lz) < .1 && s.dark[(o.d as any).g] > 0) { s.dark[(o.d as any).g] = 1; } g.st = 'patrol'; g.path = []; } } break;
+      case 'fix': if (go(g.lx, g.lz, base * 1.4)) { g.v = 0; g.a = turn(g.a, angTo(g.lx - g.x, g.lz - g.z), .1); if (++g.t > 5 * HZ) { for (const o of this.ents) if (o.d.t === 'fuse' && hyp(o.x - g.lx, o.z - g.lz) < .1 && s.dark[(o.d as any).g] > 0) { s.dark[(o.d as any).g] = 1; } g.st = 'patrol'; g.path = []; } } break;
       case 'eat': if (go(g.lx, g.lz, 3)) { g.v = 0; if (--g.t <= 0) g.st = 'sleep'; } break;
       case 'talk': { g.v = 0; const t = s.th[g.tgt]; if (!t || t.act?.k !== 'talk') { g.st = 'wait'; g.t = 50; g.talkCd = 8 * HZ; break; } g.a = turn(g.a, angTo(t.x - g.x, t.z - g.z), .12); break; }
       case 'flee': { let b = -1, bd = 1e9; s.g.forEach((o, i) => { if (!o.civ && o.st !== 'ko' && o.kind !== 'dog') { const dd = hyp(o.x - g.x, o.z - g.z); if (dd < bd) { bd = dd; b = i; } } }); if (b >= 0 && bd > 1.3) go(s.g[b].x, s.g[b].z, 2.6); else { g.v = 0; if (b >= 0 && s.g[b].st !== 'chase' && s.alarm <= 0) { this.alarmOn(g.lx, g.lz, 'A guest told the guards'); } } if (--g.t <= 0) { g.st = 'patrol'; g.path = []; } break; }

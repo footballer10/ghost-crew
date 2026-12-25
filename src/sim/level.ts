@@ -43,6 +43,7 @@ export function parse(def: LevelDef): Level {
     for (const d of Array.isArray(e) ? e : [e]) { if (d.t === 'door') cell[k] = C.DOOR; if (d.t === 'weak' || d.t === 'cam' && d.dx === undefined && false) cell[k] = C.WALL; put(x, y, d, ch); }
   }
   for (const [x, y, d] of def.add ?? []) put(x, y, d, d.t);
+  for (const e of ents) if (e.d.t === 'laser' && e.id.includes('_')) e.d = { ...e.d, to: e.d.to + e.id.slice(e.id.indexOf('_')) };
   for (const e of ents) if (e.d.t === 'point' && e.d.id?.length === 1) points[e.d.id] ??= [e.x, e.z];
   for (const e of [...ents]) if (e.d.t === 'safe' || e.d.t === 'glasscase') { const d = e.d; ents.push({ id: e.id + '_loot', x: e.x, z: e.z, r: 0, cx: e.cx, cy: e.cy, i: ents.length, d: { t: 'item', n: d.has, v: d.v, main: d.main, inside: e.id } as EntDef }); }
   const at = (x: number, y: number) => x < 0 || y < 0 || x >= w || y >= h ? C.VOID : cell[y * w + x]; const wallish = (x: number, y: number) => { const c = at(x, y); return c === C.WALL || c === C.WINDOW || c === C.DOOR; };
