@@ -7,7 +7,7 @@ type Base = { id?: string; r?: number; dx?: number; dy?: number };
 export type EntDef = Base & (
   | { t: 'prop'; n: string; look?: string; s?: number; y?: number }
   | { t: 'lamp'; n?: string; c?: number; i?: number; rad?: number; g?: string; y?: number }
-  | { t: 'door'; lock?: 'key' | 'card' | 'code' | 'vault' | 'shut' | 'bars'; card?: CardCol; open?: boolean; needs?: string[]; wide?: boolean; glass?: boolean; at?: number; hold?: number }
+  | { t: 'door'; lock?: 'key' | 'card' | 'code' | 'vault' | 'shut' | 'bars'; card?: CardCol; open?: boolean; needs?: string[]; wide?: boolean; glass?: boolean; at?: number | number[]; hold?: number }
   | { t: 'guard'; path: string; kind?: 'guard' | 'elite' | 'dog' | 'chief'; wait?: number; look?: number[]; speed?: number; radio?: number; asleep?: boolean; carry?: string }
   | { t: 'civ'; path: string; wait?: number; look?: number[]; n?: string; carry?: string }
   | { t: 'cam'; sweep?: number; range?: number; g?: string; period?: number }
@@ -43,6 +43,7 @@ export function parse(def: LevelDef): Level {
     for (const d of Array.isArray(e) ? e : [e]) { if (d.t === 'door') cell[k] = C.DOOR; if (d.t === 'weak' || d.t === 'cam' && d.dx === undefined && false) cell[k] = C.WALL; put(x, y, d, ch); }
   }
   for (const [x, y, d] of def.add ?? []) put(x, y, d, d.t);
+  for (const e of ents) if (e.d.t === 'point' && e.d.id?.length === 1) points[e.d.id] ??= [e.x, e.z];
   for (const e of [...ents]) if (e.d.t === 'safe' || e.d.t === 'glasscase') { const d = e.d; ents.push({ id: e.id + '_loot', x: e.x, z: e.z, r: 0, cx: e.cx, cy: e.cy, i: ents.length, d: { t: 'item', n: d.has, v: d.v, main: d.main, inside: e.id } as EntDef }); }
   const at = (x: number, y: number) => x < 0 || y < 0 || x >= w || y >= h ? C.VOID : cell[y * w + x]; const wallish = (x: number, y: number) => { const c = at(x, y); return c === C.WALL || c === C.WINDOW || c === C.DOOR; };
   def.rooms.forEach((r, i) => { const st = [r.at]; while (st.length) { const [x, y] = st.pop()!; if (at(x, y) !== C.FLOOR || room[y * w + x] >= 0) continue; room[y * w + x] = i; st.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); } });

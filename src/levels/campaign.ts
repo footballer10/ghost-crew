@@ -1,11 +1,11 @@
 // The whole campaign: buildings, what unlocks when, the story and the hideout.
-import type { EntDef, LevelDef, Role } from '../sim/level'; import { MUSEUM } from './museum'; import { CASINO } from './casino'; import { TRAIN } from './train'; import { MANSION } from './mansion'; import { TOWER } from './tower'; import { VAULT } from './vault';
+import type { EntDef, LevelDef, Role } from '../sim/level'; import { MUSEUM } from './museum'; import { CASINO } from './casino'; import { TRAIN } from './train'; import { MANSION } from './mansion'; import { TOWER } from './tower'; import { VAULT } from './vault'; import PARS from './pars.json';
 export interface Building { id: string; name: string; line: string; levels: LevelDef[]; need: number; col: string }
 export const BUILDINGS: Building[] = [
   { id: 'museum', name: 'Bellweather Museum', line: 'Old things, badly guarded', levels: MUSEUM, need: 0, col: '#2f6f7c' }, { id: 'casino', name: 'The Lucky Baron', line: 'The house always wins. Not tonight', levels: CASINO, need: 5, col: '#a02a5e' }, { id: 'train', name: 'The Midnight Express', line: 'Eleven carriages, no brakes', levels: TRAIN, need: 12, col: '#8a4a26' },
   { id: 'mansion', name: 'Percival Hall', line: 'You are not on the guest list', levels: MANSION, need: 20, col: '#3f7a4e' }, { id: 'tower', name: 'Bellweather Tower', line: 'Forty floors of bad ideas', levels: TOWER, need: 29, col: '#3a5fb8' }, { id: 'vault', name: 'The Deep Vault', line: 'Nobody has ever got in. Or out', levels: VAULT, need: 38, col: '#6a4ab0' },
 ];
-export const ALL = BUILDINGS.flatMap(b => b.levels); export const byId = (id: string) => ALL.find(l => l.id === id);
+export const ALL = BUILDINGS.flatMap(b => b.levels); for (const l of ALL) l.par = (PARS as Record<string, number>)[l.id] ?? 60; export const byId = (id: string) => ALL.find(l => l.id === id);
 export interface Line { who: string; t: string }
 /** Scenes in the hideout. Key: shown before this heist, or after it with "!" in front. */
 export const SCENES: Record<string, Line[]> = {
