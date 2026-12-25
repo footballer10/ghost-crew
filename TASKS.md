@@ -3,8 +3,8 @@ Done: art style, simulation, 6 thieves, 24 heists with proven solutions (`npx ts
 
 ## Next steps
 1. Owner sets up Cloudflare Pages (steps were given in the chat). When live: test share links, leaderboards and Safari, then add the landing page card (repo footballer10/footballer10.github.io via add_repo).
-2. Some thieves have nothing they must do in their heist: Vix in c3, Duke and Tank in t2, Vix in p2, Pixel in p3 and s3, Duke in s2, Tank and Vix in s4, Gears in v1, Gears and Vix in v3. Give each a real job.
-3. "All the loot" star: prove it with scripts for every heist. p4 has no proven unseen plan yet.
-4. Play every heist with real keys (`tools/playtest.mjs`). So far m1 and m2 only.
-5. Measure speed on a real laptop. First load is about 2.5 MB plus music.
-6. Second look at darker rooms, statues, and the crew seen from behind.
+2. Second workable plan for every heist, proven by a script that differs in route or in who does what (LOOTED plans mostly vary the first one).
+3. Real-key tests (`tools/playtest.mjs`; "auto" records a thief from the proven plan, "finale" jumps to the film and results). Played so far: m1, m2 and v1 fully, c1 and c2 in part, films and results of all six finales. Still to do: sharing screens, vents, lifts, hiding, fuse box, dogs.
+4. Measure speed on a real laptop. First load is about 2.5 MB plus music.
+5. Second look at darker rooms, statues, and the crew seen from behind during play.
+If a rule change breaks the timing of a plan, `npx tsx tools/jitter.ts <level> [solution]` finds new waits.

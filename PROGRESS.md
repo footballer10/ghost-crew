@@ -4,3 +4,7 @@
 - Simulation: `src/sim/world.ts`, 60 steps a second, own sin/cos so all browsers agree. Ghosts follow the recorded path and actions, wait up to 2.5 s if blocked, then fail with a reason.
 - Levels are letter maps plus a key (`src/sim/level.ts`); footprints in `src/sim/props.ts`, looks in `src/render/models.ts`.
 - `dev/room.html` is the posed art check scene; `tools/shot.mjs` takes screenshots (needs `npx vite --port 5173` and NODE_PATH=$(npm root -g)).
+
+- Safe dial slowed (about 1.4 s a turn, wider green zone): the first version left people 0.05 to 0.12 s to react.
+- Things changing hands (pickpocket, hand-over, catch) get a gold callout and a gold mark on the timeline.
+- The film swings to the side a thief is facing and frames nearby thieves and guards together.

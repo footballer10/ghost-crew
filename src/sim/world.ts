@@ -16,7 +16,7 @@ export interface Guard { e: number; civ: boolean; kind: string; x: number; z: nu
 export interface Item { e: number; st: 0 | 1 | 2 | 3 | 4; by: number; x: number; z: number; y: number; vx: number; vz: number; vy: number; from: number; ring: number; hx: number; hz: number }
 export interface ES { on: number; off: number; open: number; lock: boolean; a: number; sus: number[]; hold: boolean; t: number }
 export interface Ev { k: string; x?: number; z?: number; r?: number; who?: number; by?: number; e?: number; s?: string }
-export interface Log { t: number; k: 'seen' | 'alarm' | 'caught' | 'broken' | 'ko' | 'loot' | 'out' | 'noise' | 'trip'; who?: number; by?: number; x: number; z: number; s?: string }
+export interface Log { t: number; k: 'seen' | 'alarm' | 'caught' | 'broken' | 'ko' | 'loot' | 'got' | 'out' | 'noise' | 'trip'; who?: number; by?: number; x: number; z: number; s?: string }
 export interface State { tick: number; th: Thief[]; g: Guard[]; it: Item[]; es: ES[]; alarm: number; alarms: number; spotted: boolean; touched: boolean; dark: Record<string, number>; log: Log[]; seed: number; loot: number; lost: boolean }
 export interface Mods { fast?: number; sharp?: number; noGadgets?: boolean }
 
@@ -143,7 +143,9 @@ export class World {
     t.v += (v - t.v) * .3; if (moving) t.a = turn(t.a, angTo(mx, mz), .24); if (t.v > .05 && moving) { const q = t.v * DT; t.x += mx * q / Math.max(.001, hyp(mx, mz)); t.z += mz * q / Math.max(.001, hyp(mx, mz)); this.push(t, R); } this.steps(i);
   }
   /** Three seconds of charm and whatever the guard carries is ours. */
-  private pocket(i: number, a: { p: number; e: number }) { const g = this.s.g[a.e], t = this.s.th[i]; if (a.p !== 180 || g.st !== 'talk' || g.carry < 0 || t.carry.length >= 3) return; const n = g.carry; g.carry = -1; this.s.it[n].by = i; t.carry.push(n); this.ev.push({ k: 'catch', x: t.x, z: t.z, who: i, by: i }); }
+  private pocket(i: number, a: { p: number; e: number }) { const g = this.s.g[a.e], t = this.s.th[i]; if (a.p !== 180 || g.st !== 'talk' || g.carry < 0 || t.carry.length >= 3) return; const n = g.carry; g.carry = -1; this.s.it[n].by = i; t.carry.push(n); this.swap('pocket', n, i, i, t.x, t.z); }
+  /** Something changed hands: a sparkle, a line on screen and a gold mark on the timeline. */
+  private swap(k: string, n: number, who: number, by: number, x: number, z: number) { const s = ITEMS[D(this.ents[this.s.it[n].e]).n].label; this.ev.push({ k, x, z, who, by, s }); this.s.log.push({ t: this.s.tick, k: 'got', who, x, z, s }); }
   /** Where the sweet spot of the lock dial is for the current pin. */
   dial(i: number) { const a = this.s.th[i].act!; return ((a.e * 37 + a.lvl! * 61 + 23) % 100) / 100; }
   private steps(i: number) { const s = this.s, t = s.th[i]; if (t.v < .3) return; if (s.tick % (t.mode === M.RUN ? 16 : 24) === 0) { const rm = this.roomAt(t.x, t.z); let r = t.mode === M.RUN ? 4.2 : t.mode === M.WALK ? 1.5 : 0; if (rm?.noisy) r = t.mode === M.SNEAK ? 1.8 : r * 1.7 + 1; else if (rm?.floor?.startsWith('carpet')) r *= .55; if (t.role === 'acrobat') r *= .6; if (t.heavy >= 0) r += 1; this.ev.push({ k: 'step', x: t.x, z: t.z, r: t.mode, who: i, s: rm?.floor }); if (r > 0) this.noise(t.x, t.z, r, i, 'step'); } }
@@ -158,7 +160,7 @@ export class World {
     const s = this.s, t = s.th[i], e = a.e >= 0 ? this.ents[a.e] : null, q = a.e >= 0 ? s.es[a.e] : null; this.ev.push({ k: 'done', s: a.k, x: t.x, z: t.z, who: i, e: a.e });
     switch (a.k) {
       case 'take': { const it = s.it[a.e], d = D(this.ents[it.e]); it.st = 1; it.by = i; if (ITEMS[d.n].heavy || d.heavy) t.heavy = a.e; else t.carry.push(a.e); if (d.alarm && t.role !== 'safe') this.alarmOn(t.x, t.z, 'The stand was wired', i); if (ITEMS[d.n].v) s.log.push({ t: s.tick, k: 'loot', who: i, x: t.x, z: t.z, s: this.name(a.e) }); break; }
-      case 'give': { const o = s.th[a.e]; const n = t.carry.pop(); if (n != null && !o.out) { o.carry.push(n); s.it[n].by = a.e; this.ev.push({ k: 'handoff', x: (t.x + o.x) / 2, z: (t.z + o.z) / 2, who: i, by: a.e }); } break; }
+      case 'give': { const o = s.th[a.e]; const n = t.carry.pop(); if (n != null && !o.out) { o.carry.push(n); s.it[n].by = a.e; this.swap('handoff', n, a.e, i, (t.x + o.x) / 2, (t.z + o.z) / 2); } break; }
       case 'toss': { const n = t.carry.pop(); if (n != null) { const it = s.it[n], an = a.a ?? t.a; it.st = 2; it.by = -1; it.from = i; it.x = t.x; it.z = t.z; it.y = .8; it.vx = sin(an) * 6.2; it.vz = cos(an) * 6.2; it.vy = 2.5; } break; }
       case 'drop': if (t.body >= 0) { s.g[t.body].hidden = false; t.body = -1; } else if (t.heavy >= 0) { const it = s.it[t.heavy]; it.st = 0; it.by = -1; it.x = t.x + sin(t.a) * .3; it.z = t.z + cos(t.a) * .3; it.y = 0; this.push(it, .15); t.heavy = -1; this.noise(t.x, t.z, 2.5, i); } break;
       case 'unlock': case 'pick': q!.lock = false; q!.open = 60; break;
@@ -226,7 +228,7 @@ export class World {
     }
     s.it.forEach((it, n) => { if (it.ring > 0 && --it.ring < 150) { if (it.ring % 30 === 0) { this.noise(it.x, it.z, 6.5, -1, 'ring'); this.ev.push({ k: 'ring', x: it.x, z: it.z }); } if (it.ring === 0) it.st = 3; }
       if (it.st === 1) { const c = it.by >= 0 ? s.th[it.by] : it.by <= -2 ? s.g[-2 - it.by] : null; if (c) { it.x = c.x; it.z = c.z; if (it.by >= 0 && s.th[it.by].caught) { it.st = 0; it.y = 0; it.by = -1; } } }
-      if (it.st === 2) { it.vy -= 9 * DT; it.y += it.vy * DT; const px = it.x, pz = it.z; it.x += it.vx * DT; it.z += it.vz * DT; if (!this.fits(it.x, it.z, .1, false, it.y)) { if (this.fits(px, it.z, .1, false, it.y)) { it.x = px; it.vx *= -.35; } else if (this.fits(it.x, pz, .1, false, it.y)) { it.z = pz; it.vz *= -.35; } else { it.x = px; it.z = pz; it.vx *= -.35; it.vz *= -.35; } } const h = hyp(it.vx, it.vz); for (let i = 0; i < s.th.length; i++) { const t = s.th[i]; if (i === it.from && it.vy > -1.5 || t.out || t.caught || t.act || t.hid >= 0 || t.car || t.carry.length >= 3) continue; if (hyp(t.x - it.x, t.z - it.z) < .62 && it.y < 1.5 && h > 1) { it.st = 1; it.by = i; t.carry.push(n); this.ev.push({ k: 'catch', x: t.x, z: t.z, who: i, by: it.from }); return; } }
+      if (it.st === 2) { it.vy -= 9 * DT; it.y += it.vy * DT; const px = it.x, pz = it.z; it.x += it.vx * DT; it.z += it.vz * DT; if (!this.fits(it.x, it.z, .1, false, it.y)) { if (this.fits(px, it.z, .1, false, it.y)) { it.x = px; it.vx *= -.35; } else if (this.fits(it.x, pz, .1, false, it.y)) { it.z = pz; it.vz *= -.35; } else { it.x = px; it.z = pz; it.vx *= -.35; it.vz *= -.35; } } const h = hyp(it.vx, it.vz); for (let i = 0; i < s.th.length; i++) { const t = s.th[i]; if (i === it.from && it.vy > -1.5 || t.out || t.caught || t.act || t.hid >= 0 || t.car || t.carry.length >= 3) continue; if (hyp(t.x - it.x, t.z - it.z) < .62 && it.y < 1.5 && h > 1) { it.st = 1; it.by = i; t.carry.push(n); this.swap('catch', n, i, it.from, t.x, t.z); return; } }
         for (const g of s.g) if (g.st !== 'ko' && hyp(g.x - it.x, g.z - it.z) < .4 && it.y < 1 && g.st !== 'chase') { it.vx = it.vz = 0; } if (it.y <= 0) { it.y = 0; it.st = 0; const df = ITEMS[D(this.ents[it.e]).n]; this.noise(it.x, it.z, df.noise ?? 4, -1, 'thud'); this.ev.push({ k: 'thud', x: it.x, z: it.z, s: D(this.ents[it.e]).n }); if (D(this.ents[it.e]).n === 'bottle') { it.st = 3; this.ev.push({ k: 'glass', x: it.x, z: it.z }); } else { this.push(it, .12); it.vx = it.vz = 0; } } }
     });
   }
