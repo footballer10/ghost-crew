@@ -1,6 +1,6 @@
 // Moving people: turns what the simulation says into blended animation.
 import * as THREE from 'three';
-import { CAST, CREW, Rig, clipLen, dress, type Outfit } from './people';
+import { CAST, CREW, Rig, variant, wear, clipLen, dress, type Outfit } from './people';
 import { ghostMat, worldMat } from './material';
 import { M, type Guard, type Thief } from '../sim/world';
 import { wrap } from '../sim/dmath';
@@ -14,7 +14,7 @@ const ACT: Record<string, [string, boolean, number]> = { take: ['PickUp', false,
 export class Actor {
   rig: Rig; g: THREE.Group; x = 0; z = 0; a = 0; px = 0; pz = 0; pa = 0; ph = 0; w = { idle: 1, walk: 0, run: 0 }; aw = 0; acName = ''; acT = 0; crouch = 0; idleT = Math.random() * 3; flash = { value: 0 }; rim: THREE.Color; first = true; vis = 1; fade = { value: 1 }; upW = 0; geom: THREE.BufferGeometry; speed = 0;
   constructor(public key: string, public ghost: boolean, col: Col, public thief = false) {
-    const mk = thief ? CREW[key].o : CAST[key]; const o = mk(); this.geom = geomOf((thief ? 't:' : 'c:') + key, mk); const c = new THREE.Color(col); this.rim = ghost ? c : c.clone().multiplyScalar(thief ? .38 : .3); let mats: THREE.Material[];
+    const mk = thief ? () => variant(CREW[key].o(), wear[key]) : CAST[key]; const o = mk(); this.geom = geomOf((thief ? 't:' + (wear[key] ?? '') : 'c:') + key, mk); const c = new THREE.Color(col); this.rim = ghost ? c : c.clone().multiplyScalar(thief ? .38 : .3); let mats: THREE.Material[];
     if (ghost) { const gm = ghostMat(c.clone().multiplyScalar(1.15), this.fade), pre = ghostMat(c, this.fade); pre.colorWrite = false; pre.depthWrite = true; mats = [pre, gm]; } else mats = [worldMat({ rim: this.rim, flash: this.flash })];
     this.rig = new Rig(this.geom, mats, o.scale, o.wide); this.g = this.rig.group; if (ghost) { this.rig.meshes[0].renderOrder = 4; this.rig.meshes[1].renderOrder = 5; } else for (const m of this.rig.meshes) { m.castShadow = true; m.receiveShadow = true; }
   }
@@ -30,8 +30,8 @@ export class Actor {
   }
   dispose() { this.rig.dispose(); for (const m of this.rig.meshes) (m.material as THREE.Material).dispose(); }
 }
-export function thiefPose(a: Actor, t: Thief, tick: number, f: number, dt: number) {
-  let act: { name: string; t: number; loop: boolean } | null = null; if (t.act && ACT[t.act.k]) { const [n, loop, sp] = ACT[t.act.k]; act = { name: n, t: (t.act.p + f) / 60 * sp, loop }; } if (t.dash > 0) act = { name: 'Dodge_Forward', t: (27 - t.dash + f) / 60, loop: false }; if (t.caught) act = { name: 'Sit_Floor_Idle', t: tick / 60, loop: true }; if (t.car) act = { name: '2H_Ranged_Aiming', t: tick / 60, loop: true }; if (t.broken) act = { name: 'Hit_B', t: ((tick - t.brokenT) / 60 * .8) % 1.6, loop: true };
+export function thiefPose(a: Actor, t: Thief, tick: number, f: number, dt: number, talk = -1) {
+  let act: { name: string; t: number; loop: boolean } | null = null; if (talk >= 0) act = { name: 'Interact', t: talk * .8, loop: true }; if (t.act && ACT[t.act.k]) { const [n, loop, sp] = ACT[t.act.k]; act = { name: n, t: (t.act.p + f) / 60 * sp, loop }; } if (t.dash > 0) act = { name: 'Dodge_Forward', t: (27 - t.dash + f) / 60, loop: false }; if (t.caught) act = { name: 'Sit_Floor_Idle', t: tick / 60, loop: true }; if (t.car) act = { name: '2H_Ranged_Aiming', t: tick / 60, loop: true }; if (t.broken) act = { name: 'Hit_B', t: ((tick - t.brokenT) / 60 * .8) % 1.6, loop: true };
   a.place(f, dt, act, { crouch: t.mode === M.SNEAK || t.act?.k === 'crack' ? 1 : 0, upper: t.heavy >= 0 || t.body >= 0 ? '2H_Ranged_Aiming' : undefined, hide: t.out || t.hid >= 0 || (t.act?.k === 'vent' && t.act.p > 22) });
 }
 export function guardPose(a: Actor, g: Guard, tick: number, f: number, dt: number) {

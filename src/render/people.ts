@@ -1,6 +1,6 @@
 // Characters: KayKit bodies and animations, re-dressed as thieves, guards and guests, with our own hats and gear.
 import * as THREE from 'three';
-import { Geo, box, lathe, cyl, ball, tube, geo, GLOSS, GLOW, dark, type Col } from './kit';
+import { Geo, box, lathe, cyl, ball, tube, geo, GLOSS, GLOW, dark, mix, type Col } from './kit';
 import { bones, clip, part, type Swap } from './assets';
 import { fix } from './material';
 export interface Outfit { head: string; body: string; arms: string; legs: string; hat?: string; sw: { head?: Swap; body?: Swap; arms?: Swap; legs?: Swap; hat?: Swap }; add?: [string, Geo][]; scale?: number; wide?: number }
@@ -91,3 +91,8 @@ export class Rig {
   dispose() { this.skel.dispose(); }
 }
 export const clipLen = (n: string) => F[n] ??= (clip(n).f - 1) / 30;
+
+// ---- bought outfits: the same cut in new cloth ----
+export const wear: Record<string, string | undefined> = {};
+export const OUTFITS: { id: string; name: string; cost: number }[] = [{ id: '', name: 'Work clothes', cost: 0 }, { id: 'midnight', name: 'Midnight', cost: 6000 }, { id: 'ivory', name: 'Ivory gala', cost: 12000 }, { id: 'ruby', name: 'Ruby velvet', cost: 18000 }, { id: 'gold', name: 'Solid gold', cost: 60000 }];
+export function variant(o: Outfit, v?: string): Outfit { if (!v) return o; const f = (c: Col): Col => { const l = ((c >> 16 & 255) * .3 + (c >> 8 & 255) * .6 + (c & 255) * .1) / 255; if (v === 'midnight') return l > .62 ? c : mix(c, 0x1a1828, .82); if (v === 'ivory') return l < .3 ? mix(c, 0x5a5568, .7) : mix(c, 0xf6f0e2, .8); if (v === 'ruby') return l > .75 ? 0xffd88a : mix(0x3a0818, 0xc8203c, Math.min(1, l * 1.6)); return mix(0x7a4410, 0xffd75a, Math.min(1, l * 1.5 + .15)); }; const w = (s?: Swap): Swap | undefined => s && Object.fromEntries(Object.entries(s).map(([k, [a, b, g]]) => [k, [f(a), b == null ? undefined : f(b), v === 'gold' ? GLOSS(.85) : g]])) as Swap; return { ...o, sw: { ...o.sw, body: w(o.sw.body), arms: { ...w(o.sw.arms), ...(o.arms === 'Rogue' ? {} : { 23: o.sw.arms![23]! } as Swap) }, legs: w(o.sw.legs) } }; }

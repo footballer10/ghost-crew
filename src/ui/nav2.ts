@@ -1,0 +1,4 @@
+import { h, type Kid } from './dom'; import { icon } from './icons'; import { hex } from './hud'; import { sfx } from '../audio/audio';
+export const btn = (t: Kid, go: () => void, ic?: string | null, sub?: Kid, o: { dot?: number; off?: boolean; cls?: string; first?: boolean } = {}) => h<HTMLButtonElement>('button.btn', { 'data-first': o.first ? '' : undefined, class: (o.off ? 'off ' : '') + (o.cls ?? ''), onclick: () => { if (o.off) { sfx('ui_bad', { v: .5 }); return; } sfx('ui_ok', { v: .6 }); go(); }, onfocus: () => sfx('ui_move', { v: .35 }) }, o.dot != null ? h('i.dot', { style: { '--c': hex(o.dot) } }) : ic && icon(ic), h('span', null, t, sub != null && sub !== '' && h('small', null, sub)));
+export const starRow = (n: number, of = 3) => h('span.srow', { 'aria-label': `${n} of ${of} stars` }, Array.from({ length: of }, (_, i) => icon('star', i < n ? 'on' : '')));
+export const money = (n: number) => '$' + Math.round(n).toLocaleString('en-US');

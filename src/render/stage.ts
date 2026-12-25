@@ -7,9 +7,9 @@ import { model, type Pal } from './models';
 import { worldMat, fix } from './material';
 import { artTex, floorTex, floorSize } from './floors';
 import { LightMap, type Lamp } from './light';
-import { PLACES } from './places';
+import { PLACES } from './places'; import './models2';
 export const WALL = 1.18, TALL = 2.35;
-const GLOWS: Record<string, [Col, number, number, number, number]> = { lampfloor: [0xffa04e, 1.15, 4.4, 0, 1], lamptable: [0xffa04e, .95, 3.4, 0, .4], sconce: [0xff9a48, .8, 3.4, .35, 1], fireplace: [0xff6a24, 1.8, 4.6, .5, .3], exitsign: [0x37e07a, .3, 2, .25, 1], tv: [0x4f9fe8, .7, 3, .4, .8], lantern: [0xffa04e, 1.1, 4, 0, .9] };
+const GLOWS: Record<string, [Col, number, number, number, number]> = { lampfloor: [0xffa04e, 1.15, 4.4, 0, 1], lamptable: [0xffa04e, .95, 3.4, 0, .4], sconce: [0xff9a48, .8, 3.4, .35, 1], fireplace: [0xff6a24, 1.8, 4.6, .5, .3], exitsign: [0x37e07a, .3, 2, .25, 1], tv: [0x4f9fe8, .7, 3, .4, .8], slot: [0xff9a4a, .35, 1.6, .5, .8], server: [0x4fc8ff, .35, 1.8, .6, .7], monitorwall: [0x4f9fe8, .9, 3.4, .7, .7], barshelf: [0xff8a5a, .5, 2.4, .5, .8], boiler: [0xff6a24, 1.4, 3.6, .9, .4], dj: [0xff4fa3, .8, 3, .6, .6], poolwater: [0x3fc8f0, 1.2, 4, 0, .1], deskpc: [0x6fd0ff, .25, 1.6, .3, .8], dinertable: [0xffb060, .4, 1.8, 0, .8], buffet: [0xffb060, .4, 2, 0, .8], wheel: [0xffc060, .6, 2.4, .6, .9], console: [0x4fc8ff, .3, 1.8, .5, .6], lantern: [0xffa04e, 1.1, 4, 0, .9] };
 export class Stage {
   group = new THREE.Group(); lm: LightMap; lamps: Lamp[] = []; pal: Pal; tris = 0; private dead: { dispose(): void }[] = [];
   constructor(public L: Level) {

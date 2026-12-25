@@ -89,7 +89,7 @@ export class World {
         case 'lift': cand(e.x, e.z, .8, 'lift', e.i, 'Take the lift', Math.round((d.secs ?? 2) * HZ)); break;
         case 'hide': if (t.heavy < 0 && !s.th.some((o, i) => i !== ti && o.hid === e.i)) { const [x, z] = near(e); cand(x, z, .95, 'hide', e.i, 'Hide', 14, undefined, -.3); } break;
         case 'weak': if (!q.on) cand(e.x, e.z, 1.2, 'smash', e.i, 'Cracked wall', 0, t.role === 'muscle' ? 'Use your ability to smash it' : 'The Muscle can break this'); break;
-        case 'exit': if (Math.abs(e.x - t.x) < (d.w ?? 1) / 2 + .35 && Math.abs(e.z - t.z) < (d.h ?? 1) / 2 + .35) cand(t.x, t.z, 9, 'leave', e.i, t.carry.length || t.heavy >= 0 ? 'Escape with the loot' : 'Leave the building', 20, undefined, -1.1); break;
+        case 'exit': if (Math.abs(e.x - t.x) < (d.w ?? 1) / 2 + .35 && Math.abs(e.z - t.z) < (d.h ?? 1) / 2 + .35) cand(t.x, t.z, 9, 'leave', e.i, t.carry.length || t.heavy >= 0 ? 'Escape with the loot' : 'Leave the building', 20, undefined, .3); break;
       }
     }
     s.th.forEach((o, i) => { if (i === ti || o.out || o.caught || o.hid >= 0 || !t.carry.length || o.carry.length >= 3) return; cand(o.x, o.z, 1.25, 'give', i, `Hand over ${this.name(t.carry[t.carry.length - 1])}`, 14, undefined, .1); });
@@ -130,7 +130,7 @@ export class World {
       const a = t.act; const lock = ['take', 'give', 'toss', 'vent', 'lift', 'ko', 'leave', 'smash', 'drop', 'clock', 'stash', 'drag'].includes(a.k); a.p++;
       if (moving && !lock && a.p > 8) { this.endAct(i, a.k === 'talk' || a.k === 'switch' && a.dur > 1e5); } else {
         if (a.k === 'crack') { const zone = this.dial(i); a.spin = (a.spin! + .021 + .008 * a.lvl!) % 1; if (inp.use && a.p > 12) { const d = Math.abs(((a.spin! - zone + 1.5) % 1) - .5); if (d < .075) { a.lvl!++; this.ev.push({ k: 'tick', x: t.x, z: t.z, r: a.lvl }); if (a.lvl! >= a.need!) this.endAct(i, true); } else { a.miss!++; this.ev.push({ k: 'miss', x: t.x, z: t.z }); this.noise(t.x, t.z, 2.2, i); if (a.lvl! > 0) a.lvl!--; } } }
-        else if (a.k === 'talk') { const g = s.g[a.e]; if (g.st !== 'talk' || a.p >= a.dur) this.endAct(i, true); }
+        else if (a.k === 'talk') { const g = s.g[a.e]; this.pocket(i, a); if (g.st !== 'talk' || a.p >= a.dur) this.endAct(i, true); }
         else if (a.p >= a.dur) this.endAct(i, true);
         t.v = 0; return;
       }
@@ -142,6 +142,8 @@ export class World {
     t.mode = (t.heavy >= 0 || t.body >= 0) && inp.mode === M.RUN ? M.WALK : inp.mode; let v = moving ? (t.mode === M.SNEAK ? SPEED.sneak : t.mode === M.RUN ? SPEED.run : SPEED.walk) : 0; if (t.role === 'acrobat') v *= 1.08; if (t.heavy >= 0) v *= .8; if (t.body >= 0) v *= .6;
     t.v += (v - t.v) * .3; if (moving) t.a = turn(t.a, angTo(mx, mz), .24); if (t.v > .05 && moving) { const q = t.v * DT; t.x += mx * q / Math.max(.001, hyp(mx, mz)); t.z += mz * q / Math.max(.001, hyp(mx, mz)); this.push(t, R); } this.steps(i);
   }
+  /** Three seconds of charm and whatever the guard carries is ours. */
+  private pocket(i: number, a: { p: number; e: number }) { const g = this.s.g[a.e], t = this.s.th[i]; if (a.p !== 180 || g.st !== 'talk' || g.carry < 0 || t.carry.length >= 3) return; const n = g.carry; g.carry = -1; this.s.it[n].by = i; t.carry.push(n); this.ev.push({ k: 'catch', x: t.x, z: t.z, who: i, by: i }); }
   /** Where the sweet spot of the lock dial is for the current pin. */
   dial(i: number) { const a = this.s.th[i].act!; return ((a.e * 37 + a.lvl! * 61 + 23) % 100) / 100; }
   private steps(i: number) { const s = this.s, t = s.th[i]; if (t.v < .3) return; if (s.tick % (t.mode === M.RUN ? 16 : 24) === 0) { const rm = this.roomAt(t.x, t.z); let r = t.mode === M.RUN ? 4.2 : t.mode === M.WALK ? 1.5 : 0; if (rm?.noisy) r = t.mode === M.SNEAK ? 1.8 : r * 1.7 + 1; else if (rm?.floor?.startsWith('carpet')) r *= .55; if (t.role === 'acrobat') r *= .6; if (t.heavy >= 0) r += 1; this.ev.push({ k: 'step', x: t.x, z: t.z, r: t.mode, who: i, s: rm?.floor }); if (r > 0) this.noise(t.x, t.z, r, i, 'step'); } }
@@ -201,7 +203,7 @@ export class World {
   private ghost(i: number) {
     const s = this.s, t = s.th[i], k = this.takes[i]!; if (t.broken) { t.v = 0; return; } if (t.cool > 0) t.cool--; let n = t.cur < s.tick ? 2 : 1; if (t.cur >= k.x.length) { t.v = 0; if (!t.out && t.cur === k.x.length) { t.cur++; } return; }
     t.v = 0; while (n-- > 0 && t.cur < k.x.length && !t.out) {
-      const c = t.cur; if (t.act) { t.act.p++; if (c >= t.act.t + t.act.dur) { const a = t.act; t.act = null; if (a.k === 'talk') { const g = s.g[a.e]; if (g.st === 'talk' && g.tgt === i) { g.st = 'wait'; g.t = 50; g.talkCd = 8 * HZ; g.tgt = -1; } } if (a.k === 'switch') s.es[a.e].on = 0; if (a.ok) this.apply(i, a); if (t.out) return; } }
+      const c = t.cur; if (t.act) { t.act.p++; if (t.act.k === 'talk') this.pocket(i, t.act); if (c >= t.act.t + t.act.dur) { const a = t.act; t.act = null; if (a.k === 'talk') { const g = s.g[a.e]; if (g.st === 'talk' && g.tgt === i) { g.st = 'wait'; g.t = 50; g.talkCd = 8 * HZ; g.tgt = -1; } } if (a.k === 'switch') s.es[a.e].on = 0; if (a.ok) this.apply(i, a); if (t.out) return; } }
       const a = k.acts[t.ai]; if (a && c >= a.t && !t.act) { const no = this.why(i, a); if (no) { if (++t.lag > 150) this.fail(i, no); return; } t.lag = 0; t.ai++; if (a.k === 'honk') { if (t.car) this.honk(t.car); } else { t.act = { ...a, p: 0 }; if (a.k === 'dash') t.dash = a.dur; this.begin(i); if (a.k === 'rc') t.act = null; } }
       const nx = k.x[c], nz = k.z[c], sb = k.s[c], d = hyp(nx - t.x, nz - t.z); if (d > .0005 && d < 1 && !(sb & 4)) { let hit = -1; for (const q of this.dyn) { const b = this.L.solids[q]; if (this.off(b)) continue; const dx = nx - clamp(nx, b.x0, b.x1), dz = nz - clamp(nz, b.z0, b.z1); if (dx * dx + dz * dz < (R - .06) ** 2) hit = b.ent!; } if (hit >= 0) { if (++t.lag > 150) this.fail(i, this.ents[hit].d.t === 'door' ? 'The door was locked' : 'The wall was still there'); return; } } t.lag = 0;
       if (t.hid >= 0 && d > .01) t.hid = -1; t.x = nx; t.z = nz; t.a = k.a[c]; t.mode = (sb & 3) as M; t.dash = sb & 4 ? Math.max(1, t.dash - 1) : 0; t.v = sb & 8 ? (sb & 4 ? 5 : t.mode === M.SNEAK ? SPEED.sneak : t.mode === M.RUN ? SPEED.run : SPEED.walk) : 0; t.cur++;

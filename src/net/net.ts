@@ -1,0 +1,8 @@
+// Online extras. Everything may fail quietly: the game works without them.
+import { packTakes, profile, unpackTakes } from '../game/profile'; import type { Role } from '../sim/level'; import type { Take } from '../sim/world';
+export interface Row { name: string; score: number }
+export async function top(board: string): Promise<Row[] | null> { try { const r = await fetch('api/scores?board=' + encodeURIComponent(board), { signal: AbortSignal.timeout(6000) }); return r.ok ? (await r.json()).rows : null; } catch { return null; } }
+export async function send(board: string, score: number) { try { await fetch('api/scores', { method: 'POST', body: JSON.stringify({ board, id: profile.d.id, name: profile.d.name || 'Someone', score }), signal: AbortSignal.timeout(6000) }); } catch { /* offline */ } }
+export interface Shared { level: string; roles: Role[]; takes: (Take | null)[]; by: string[]; mode: 'pass' | 'film' }
+export async function share(s: Shared): Promise<string> { const z = await packTakes(s.takes, { level: s.level, roles: s.roles, by: s.by, mode: s.mode }); const a = new Uint8Array(z.length + 2); a.set([71, 67]); a.set(z, 2); const r = await fetch('api/plan', { method: 'POST', body: a as BodyInit, signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error('offline'); return `${location.origin}${location.pathname}?${s.mode}=${(await r.json()).id}`; }
+export async function fetchShared(id: string): Promise<Shared> { const r = await fetch('api/plan?id=' + encodeURIComponent(id), { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error('gone'); return await unpackTakes(new Uint8Array(await r.arrayBuffer()).slice(2)) as any; }
