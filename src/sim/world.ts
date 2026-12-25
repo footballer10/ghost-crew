@@ -104,7 +104,7 @@ export class World {
     if (t.role === 'muscle') { if (t.heavy >= 0) return { k: 'ko', e: -1, label: 'Hands full', dur: 0, x: t.x, z: t.z, no: 'Hands full' }; s.g.forEach((g, i) => { if (g.st !== 'ko' && g.kind !== 'dog' && !g.hidden) cand(g.x, g.z, 1.15, 'ko', i, g.civ ? 'Bonk' : 'Knock out', 16, .1); }); for (const e of this.ents) { const d = D(e), q = s.es[e.i]; if (d.t === 'weak' && !q.on) cand(e.x, e.z, 1.35, 'smash', e.i, 'Smash the wall', 40); else if (d.t === 'door' && d.lock === 'key' && q.lock && q.open <= 0) cand(e.x, e.z, 1.35, 'smash', e.i, 'Kick the door in', 26); } return best ?? { k: 'ko', e: -1, label: 'Knock out', dur: 0, x: t.x, z: t.z, no: 'Get right behind a guard' }; }
     if (t.role === 'acrobat') return { k: 'dash', e: -1, label: 'Dive roll', dur: 27, x: t.x, z: t.z, no: t.heavy >= 0 ? 'Hands full' : t.cool > 0 ? 'Catching breath' : undefined };
     if (t.role === 'talker') { s.g.forEach((g, i) => { if (g.kind !== 'dog' && g.talkCd <= 0 && !['ko', 'chase', 'talk', 'sleep', 'flee'].includes(g.st) && this.sees(t.x, t.z, g.x, g.z)) cand(g.x, g.z, 2.1, 'talk', i, 'Chat them up', 900, -.7); }); return best ?? { k: 'talk', e: -1, label: 'Chat', dur: 0, x: t.x, z: t.z, no: 'Get close to someone calm' }; }
-    if (t.role === 'safe') return { k: 'clock', e: -1, label: `Plant an alarm clock (${t.uses})`, dur: 26, x: t.x, z: t.z, no: t.uses > 0 ? undefined : 'No clocks left' };
+    if (t.role === 'safe') return { k: 'clock', e: -1, label: `Alarm clock (${t.uses})`, dur: 26, x: t.x, z: t.z, no: t.uses > 0 ? undefined : 'No clocks left' };
     if (t.car) return { k: 'honk', e: -1, label: 'Honk', dur: 0, x: t.car.x, z: t.car.z };
     return { k: 'rc', e: -1, label: `Toy car (${t.uses})`, dur: 0, x: t.x, z: t.z, no: t.uses > 0 ? undefined : 'No cars left' };
   }
@@ -129,7 +129,7 @@ export class World {
     if (t.act) {
       const a = t.act; const lock = ['take', 'give', 'toss', 'vent', 'lift', 'ko', 'leave', 'smash', 'drop', 'clock', 'stash', 'drag'].includes(a.k); a.p++;
       if (moving && !lock && a.p > 8) { this.endAct(i, a.k === 'talk' || a.k === 'switch' && a.dur > 1e5); } else {
-        if (a.k === 'crack') { const zone = this.dial(i); a.spin = (a.spin! + .021 + .008 * a.lvl!) % 1; if (inp.use && a.p > 12) { const d = Math.abs(((a.spin! - zone + 1.5) % 1) - .5); if (d < .075) { a.lvl!++; this.ev.push({ k: 'tick', x: t.x, z: t.z, r: a.lvl }); if (a.lvl! >= a.need!) this.endAct(i, true); } else { a.miss!++; this.ev.push({ k: 'miss', x: t.x, z: t.z }); this.noise(t.x, t.z, 2.2, i); if (a.lvl! > 0) a.lvl!--; } } }
+        if (a.k === 'crack') { const zone = this.dial(i); a.spin = (a.spin! + .012 + .003 * a.lvl!) % 1; if (inp.use && a.p > 12) { const d = Math.abs(((a.spin! - zone + 1.5) % 1) - .5); if (d < .09) { a.lvl!++; this.ev.push({ k: 'tick', x: t.x, z: t.z, r: a.lvl }); if (a.lvl! >= a.need!) this.endAct(i, true); } else { a.miss!++; this.ev.push({ k: 'miss', x: t.x, z: t.z }); this.noise(t.x, t.z, 2.2, i); if (a.lvl! > 0) a.lvl!--; } } }
         else if (a.k === 'talk') { const g = s.g[a.e]; this.pocket(i, a); if (g.st !== 'talk' || a.p >= a.dur) this.endAct(i, true); }
         else if (a.p >= a.dur) this.endAct(i, true);
         t.v = 0; return;
