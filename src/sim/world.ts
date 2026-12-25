@@ -89,7 +89,7 @@ export class World {
         case 'lift': cand(e.x, e.z, .8, 'lift', e.i, 'Take the lift', Math.round((d.secs ?? 2) * HZ)); break;
         case 'hide': if (t.heavy < 0 && !s.th.some((o, i) => i !== ti && o.hid === e.i)) { const [x, z] = near(e); cand(x, z, .95, 'hide', e.i, 'Hide', 14, undefined, -.3); } break;
         case 'weak': if (!q.on) cand(e.x, e.z, 1.2, 'smash', e.i, 'Cracked wall', 0, t.role === 'muscle' ? 'Use your ability to smash it' : 'The Muscle can break this'); break;
-        case 'exit': if (Math.abs(e.x - t.x) < (d.w ?? 1) / 2 + .35 && Math.abs(e.z - t.z) < (d.h ?? 1) / 2 + .35) cand(t.x, t.z, 9, 'leave', e.i, t.carry.length || t.heavy >= 0 ? 'Escape with the loot' : 'Leave the building', 20, undefined, .3); break;
+        case 'exit': if ((s.tick > 150 || t.carry.length) && Math.abs(e.x - t.x) < (d.w ?? 1) / 2 + .35 && Math.abs(e.z - t.z) < (d.h ?? 1) / 2 + .35) cand(t.x, t.z, 9, 'leave', e.i, t.carry.length || t.heavy >= 0 ? 'Escape with the loot' : 'Leave the building', 20, undefined, .3); break;
       }
     }
     s.th.forEach((o, i) => { if (i === ti || o.out || o.caught || o.hid >= 0 || !t.carry.length || o.carry.length >= 3) return; cand(o.x, o.z, 1.25, 'give', i, `Hand over ${this.name(t.carry[t.carry.length - 1])}`, 14, undefined, .1); });

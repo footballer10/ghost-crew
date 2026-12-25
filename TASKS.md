@@ -1,18 +1,10 @@
 # Tasks
-Legend: [x] done, [~] in progress, [ ] to do
+Done: art style, simulation, 6 thieves, 24 heists with proven solutions (`npx tsx tools/solve.ts -v`), hideout, story, film, results, stars, cash, outfits, hideout upgrades, remix, daily, contracts, Pass the Plan and film links, settings, key changes, sound, Pages Functions (`functions/api`).
 
-1. [x] Art check: one museum room at final quality, screenshots to the owner
-2. [~] Simulation: fixed 60 Hz step, takes, ghosts, rewind, timeline, fail markers
-3. [ ] Thieves (6), guards, dogs, cameras, lasers, plates, switches, keycards, vaults, fuses, glass, lifts, hiding, civilians, alarms
-4. [ ] Campaign: 24 heists in 6 buildings, each with a recorded solution replayed by a test
-5. [ ] Interface: title, map, planning board, HUD, timeline, results, movie, settings, key remap
-6. [ ] Sound and layered music
-7. [ ] Story scenes, tutorial, stars, challenges, cash, gadgets, outfits, hideout
-8. [ ] Remix, daily heist, endless contracts, Pass the Plan, share links, leaderboards (Pages Functions + D1)
-9. [ ] Hosting steps to the owner, landing page card, final checks
-
-## Next step
-- Play heist 2 ("Two of a Kind") in the browser with real keys: record Pixel, then Vix beside Pixel's ghost. Only the scripted player has done it so far.
-- Then: heist 3 and 4 of the museum, tests for each guard/dog/camera/laser/switch/vent/safe mechanic (written in world.ts but mostly untested), saves, sound.
-- Then give the owner the Cloudflare Pages steps once about 4 heists are worth playing.
-- `tools/playtest.mjs <folder>` plays heist 1 with real keys; `src/sim/bot.ts` proves levels from short scripts.
+## Next steps
+1. Owner sets up Cloudflare Pages (steps were given in the chat). When live: test share links, leaderboards and Safari, then add the landing page card (repo footballer10/footballer10.github.io via add_repo).
+2. Some thieves have nothing they must do in their heist: Vix in c3, Duke and Tank in t2, Vix in p2, Pixel in p3 and s3, Duke in s2, Tank and Vix in s4, Gears in v1, Gears and Vix in v3. Give each a real job.
+3. "All the loot" star: prove it with scripts for every heist. p4 has no proven unseen plan yet.
+4. Play every heist with real keys (`tools/playtest.mjs`). So far m1 and m2 only.
+5. Measure speed on a real laptop. First load is about 2.5 MB plus music.
+6. Second look at darker rooms, statues, and the crew seen from behind.
