@@ -8,3 +8,6 @@
 - Safe dial slowed (about 1.4 s a turn, wider green zone): the first version left people 0.05 to 0.12 s to react.
 - Things changing hands (pickpocket, hand-over, catch) get a gold callout and a gold mark on the timeline.
 - The film swings to the side a thief is facing and frames nearby thieves and guards together.
+- Second plans use what is already there (other thief steals, clocks, fuse boxes, kicking doors) plus a few new vents, fuse boxes and a wardrobe. A finished job shows the other way as a hint.
+- `src/render/decor.ts` dresses empty walls and floors by itself; the simulation never sees it.
+- Thieves glow through walls. Graphics load per frame at high: about 60 to 110 draw calls, up to 310,000 triangles (`tools/weight.mjs`).

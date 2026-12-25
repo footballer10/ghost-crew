@@ -7,7 +7,7 @@ import { model, type Pal } from './models';
 import { worldMat, fix } from './material';
 import { artTex, floorTex, floorSize } from './floors';
 import { LightMap, type Lamp } from './light';
-import { PLACES } from './places'; import './models2';
+import { PLACES } from './places'; import { dressUp } from './decor'; import './models2';
 export const WALL = 1.18, TALL = 2.35;
 const GLOWS: Record<string, [Col, number, number, number, number]> = { lampfloor: [0xffa04e, 1.15, 4.4, 0, 1], lamptable: [0xffa04e, .95, 3.4, 0, .4], sconce: [0xff9a48, .8, 3.4, .35, 1], fireplace: [0xff6a24, 1.8, 4.6, .5, .3], exitsign: [0x37e07a, .3, 2, .25, 1], tv: [0x4f9fe8, .7, 3, .4, .8], slot: [0xff9a4a, .35, 1.6, .5, .8], server: [0x4fc8ff, .35, 1.8, .6, .7], monitorwall: [0x4f9fe8, .9, 3.4, .7, .7], barshelf: [0xff8a5a, .5, 2.4, .5, .8], boiler: [0xff6a24, 1.4, 3.6, .9, .4], dj: [0xff4fa3, .8, 3, .6, .6], poolwater: [0x3fc8f0, 1.2, 4, 0, .1], deskpc: [0x6fd0ff, .25, 1.6, .3, .8], dinertable: [0xffb060, .4, 1.8, 0, .8], buffet: [0xffb060, .4, 2, 0, .8], wheel: [0xffc060, .6, 2.4, .6, .9], console: [0x4fc8ff, .3, 1.8, .5, .6], lantern: [0xffa04e, 1.1, 4, 0, .9] };
 export class Stage {
@@ -22,6 +22,7 @@ export class Stage {
       else if (n) { const k = d.t === 'prop' && d.s ? d.s : 1; g.add(model(n, p, look), new THREE.Matrix4().compose(new THREE.Vector3(x, d.t === 'prop' && d.y ? d.y : 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r), new THREE.Vector3(k, k, k))); const q = GLOWS[n]; if (q) this.lamps.push({ x: x + Math.sin(r) * q[3], z: z + Math.cos(r) * q[3], y: q[4], c: d.t === 'lamp' && d.c ? d.c : q[0], i: d.t === 'lamp' && d.i ? d.i : q[1], rad: d.t === 'lamp' && d.rad ? d.rad : q[2], g: d.t === 'lamp' ? d.g : undefined }); }
       if (d.t === 'lamp' && !n) this.lamps.push({ x, z, y: d.y ?? 2, c: d.c ?? place.lamp, i: d.i ?? .9, rad: d.rad ?? 4.5, g: d.g });
     }
+    dressUp(L, p, g);
     const add = (geo: Geo, m: THREE.Material, cast = true, recv = true) => { if (!geo.count) return null; const b = fix(geo.build()); const o = new THREE.Mesh(b, m); o.castShadow = cast; o.receiveShadow = recv; o.matrixAutoUpdate = false; this.group.add(o); this.dead.push(b, m); this.tris += geo.i.length / 3; return o; };
     add(g, worldMat()); this.floors(p); if (art.length) { const all = new Geo(), uv: number[] = []; for (const [a, i] of art) { all.add(a); const u = (i % 4) / 4, v = (i >> 2) / 4; uv.push(u, v, u + .25, v, u + .25, v + .25, u, v + .25); } const m = add(all, worldMat({ map: artTex() }), false); m!.geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); }
     // an invisible ceiling, so moonlight only enters through windows and skylights
