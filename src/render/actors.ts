@@ -14,7 +14,7 @@ const ACT: Record<string, [string, boolean, number]> = { take: ['PickUp', false,
 export class Actor {
   rig: Rig; g: THREE.Group; x = 0; z = 0; a = 0; px = 0; pz = 0; pa = 0; ph = 0; w = { idle: 1, walk: 0, run: 0 }; aw = 0; acName = ''; acT = 0; crouch = 0; idleT = Math.random() * 3; flash = { value: 0 }; rim: THREE.Color; first = true; vis = 1; fade = { value: 1 }; upW = 0; geom: THREE.BufferGeometry; speed = 0;
   constructor(public key: string, public ghost: boolean, col: Col, public thief = false) {
-    const mk = thief ? CREW[key].o : CAST[key]; const o = mk(); this.geom = geomOf((thief ? 't:' : 'c:') + key, mk); const c = new THREE.Color(col); this.rim = ghost ? c : c.clone().multiplyScalar(thief ? .7 : .3); let mats: THREE.Material[];
+    const mk = thief ? CREW[key].o : CAST[key]; const o = mk(); this.geom = geomOf((thief ? 't:' : 'c:') + key, mk); const c = new THREE.Color(col); this.rim = ghost ? c : c.clone().multiplyScalar(thief ? .38 : .3); let mats: THREE.Material[];
     if (ghost) { const gm = ghostMat(c.clone().multiplyScalar(1.15), this.fade), pre = ghostMat(c, this.fade); pre.colorWrite = false; pre.depthWrite = true; mats = [pre, gm]; } else mats = [worldMat({ rim: this.rim, flash: this.flash })];
     this.rig = new Rig(this.geom, mats, o.scale, o.wide); this.g = this.rig.group; if (ghost) { this.rig.meshes[0].renderOrder = 4; this.rig.meshes[1].renderOrder = 5; } else for (const m of this.rig.meshes) { m.castShadow = true; m.receiveShadow = true; }
   }
